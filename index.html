@@ -4,299 +4,237 @@
 <meta charset="UTF-8">
 <title>Empyre Singles</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <style>
-:root{
-  --bg:#0b0b0b;
-  --card:#151515;
-  --red:#b00020;
-  --border:#300;
-}
-*{box-sizing:border-box}
-body{
+body {
   margin:0;
-  font-family:-apple-system,BlinkMacSystemFont,sans-serif;
-  background:var(--bg);
-  color:#fff;
-}
-.hidden{display:none!important}
-.center{
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-.box{
-  background:var(--card);
-  border:1px solid var(--border);
-  border-radius:16px;
-  padding:24px;
-  width:90%;
-  max-width:420px;
-}
-h1{
-  text-align:center;
-  color:var(--red);
-  letter-spacing:3px;
-}
-h2{
-  text-align:center;
-  font-weight:300;
-  opacity:.85;
-}
-input,button,select{
-  width:100%;
-  padding:12px;
-  margin-top:10px;
-  border-radius:10px;
-  border:1px solid #400;
+  font-family: Arial, sans-serif;
   background:#000;
   color:#fff;
-  font-size:15px;
 }
-button{
-  background:var(--red);
-  border:none;
-  font-weight:600;
-}
-button.secondary{background:#222}
-main{
-  max-width:900px;
-  margin:auto;
-  padding:12px;
-}
-.card{
-  background:var(--card);
-  border:1px solid var(--border);
-  border-radius:16px;
-  padding:16px;
-  margin-bottom:16px;
-}
-.ficha{
-  position:relative;
-  padding:12px;
-  border-bottom:1px solid var(--border);
-}
-.ficha:last-child{border-bottom:none}
-.delete{
-  position:absolute;
-  top:8px;
-  right:8px;
-  width:22px;
-  height:22px;
-  border-radius:50%;
-  background:#400;
+.hidden { display:none; }
+
+#lock {
+  position:fixed;
+  inset:0;
+  background:#000;
   display:flex;
+  flex-direction:column;
   align-items:center;
   justify-content:center;
+  z-index:999;
+}
+input, button {
+  padding:10px;
+  border:none;
+  border-radius:6px;
+  margin:5px;
+}
+button {
+  background:#b00020;
+  color:#fff;
   cursor:pointer;
 }
-.badge{
-  display:inline-block;
-  margin-top:6px;
-  padding:4px 10px;
-  border-radius:20px;
-  background:#200;
-  font-size:12px;
+button:hover { opacity:.9; }
+
+header {
+  text-align:center;
+  padding:20px;
 }
-canvas{width:100%;height:250px}
+h1 { color:#b00020; margin-bottom:5px; }
+h2 { font-weight:normal; font-size:14px; opacity:.8; }
+
+#form {
+  display:flex;
+  flex-direction:column;
+  max-width:300px;
+  margin:20px auto;
+}
+
+#cards {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:15px;
+  padding:20px;
+}
+
+.card {
+  background:#111;
+  border:1px solid #b00020;
+  border-radius:10px;
+  padding:15px;
+  position:relative;
+}
+.card .x {
+  position:absolute;
+  top:5px;
+  right:8px;
+  cursor:pointer;
+  color:#b00020;
+  font-weight:bold;
+}
+
+.admin-panel {
+  position:fixed;
+  bottom:10px;
+  right:10px;
+}
+
+#adminBox {
+  background:#111;
+  border:1px solid #b00020;
+  padding:10px;
+  border-radius:10px;
+}
+
+#chart {
+  max-width:600px;
+  margin:30px auto;
+}
+
+.alert {
+  background:#b00020;
+  padding:15px;
+  border-radius:10px;
+  text-align:center;
+  margin:20px;
+}
 </style>
 </head>
 
 <body>
 
-<!-- ACCESO -->
-<div id="lock" class="center">
-  <div class="box">
-    <h1>EMPYRE SINGLES</h1>
-    <h2>Intercambio candente</h2>
-    <input id="accessInput" placeholder="Clave de acceso">
-    <button onclick="enter()">Entrar</button>
+<div id="lock">
+  <h2>Clave de acceso</h2>
+  <input type="password" id="lockInput">
+  <button onclick="unlock()">Entrar</button>
+</div>
+
+<header>
+  <h1>Empyre Singles</h1>
+  <h2>Intercambio candente</h2>
+</header>
+
+<div id="form">
+  <input id="user" placeholder="@user">
+  <input id="fetish" placeholder="Fetiche">
+  <button onclick="createCard()">Crear ficha</button>
+</div>
+
+<div id="cards"></div>
+
+<div id="chart"></div>
+
+<div class="admin-panel">
+  <button onclick="openAdmin()">Administración</button>
+</div>
+
+<div id="adminBox" class="hidden">
+  <input id="adminPin" placeholder="PIN admin">
+  <button onclick="enterAdmin()">Entrar</button>
+  <div id="adminControls" class="hidden">
+    <button onclick="unlockCoins()">Desbloquear monedas</button>
+    <button onclick="toggleWinner()">Continuar / Cerrar juego</button>
   </div>
 </div>
 
-<!-- APP -->
-<div id="app" class="hidden">
-<main>
-
-<div class="card">
-  <h3>Crear ficha</h3>
-  <input id="userInput" placeholder="@usuario">
-  <input id="fetishInput" placeholder="Fetiche">
-  <button onclick="createFicha()">Guardar ficha</button>
+<div id="winner" class="alert hidden">
+  Ganaste con 20 Redpoints.<br>
+  Toma captura y comparte en el grupo con administración.
 </div>
 
-<div class="card">
-  <h3>Fichas</h3>
-  <div id="fichas"></div>
-</div>
-
-<div class="card">
-  <h3>Progreso</h3>
-  <canvas id="chart"></canvas>
-</div>
-
-<div class="card">
-  <button class="secondary" onclick="openAdmin()">Administración</button>
-</div>
-
-</main>
-</div>
-
-<!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyAFbvgQ90F3LK6bdjIV9ZrklqG7AOa_SP8",
   authDomain: "empyre-singles-4d9e5.firebaseapp.com",
   projectId: "empyre-singles-4d9e5",
-  storageBucket: "empyre-singles-4d9e5.firebasestorage.app",
-  messagingSenderId: "131407484794",
-  appId: "1:131407484794:web:1041dce4e48264713368c3"
 };
-
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 
-let ACCESS_KEY = "2025";
-const ADMIN_KEY = "0204";
-let showCoins = false;
-let myUser = null;
+let admin=false;
+let coinsUnlocked=false;
+let gameOn=true;
 
-/* ACCESO */
-async function enter(){
-  const snap = await db.collection("config").doc("keys").get();
-  if(snap.exists) ACCESS_KEY = snap.data().access;
-  if(accessInput.value === ACCESS_KEY){
+function unlock(){
+  if(document.getElementById("lockInput").value==="2025"){
     document.getElementById("lock").remove();
-    document.getElementById("app").classList.remove("hidden");
-    listen();
   }
 }
 
-/* CREAR FICHA */
-async function createFicha(){
-  const u=userInput.value.trim();
-  const f=fetishInput.value.trim();
+function createCard(){
+  const u=user.value.trim();
+  const f=fetish.value.trim();
   if(!u||!f) return;
-  myUser = u;
-  await db.collection("fichas").add({
+  db.collection("cards").add({
     user:u,
     fetish:f,
     coins:10,
-    price:0,
-    history:[10]
+    price:0
   });
-  userInput.value="";
-  fetishInput.value="";
+  user.value=""; fetish.value="";
 }
 
-/* BORRAR */
-async function deleteFicha(id){
-  if(confirm("¿Eliminar esta ficha?")){
-    await db.collection("fichas").doc(id).delete();
+function openAdmin(){
+  document.getElementById("adminBox").classList.toggle("hidden");
+}
+
+function enterAdmin(){
+  if(adminPin.value==="0204"){
+    admin=true;
+    document.getElementById("adminControls").classList.remove("hidden");
   }
 }
 
-/* LISTENER */
-function listen(){
-  db.collection("config").doc("state")
-    .onSnapshot(d=>{
-      if(d.exists) showCoins=d.data().showCoins;
-    });
+function unlockCoins(){ coinsUnlocked=true; renderCards(); }
+function toggleWinner(){ gameOn=!gameOn; document.getElementById("winner").classList.add("hidden"); }
 
-  db.collection("fichas")
-    .onSnapshot(snap=>{
-      fichasDiv.innerHTML="";
-      let list=[];
-      snap.forEach(doc=>{
-        const x=doc.data();
-        list.push(x);
-        fichasDiv.innerHTML+=`
-        <div class="ficha">
-          <div class="delete" onclick="deleteFicha('${doc.id}')">×</div>
-          <strong>${x.user}</strong><br>
-          Fetiche: ${x.fetish}<br>
-          Precio: ${x.price||"—"}<br>
-          <span class="badge">Redpoints: ${showCoins?x.coins:"??"}</span>
-        </div>`;
-        if(x.user===myUser && x.coins>=20){
-          alert("Ganaste. Toma captura y compártela con administración.");
-        }
-      });
-      drawChart(list);
-    });
-}
-
-/* ADMIN */
-async function openAdmin(){
-  const k=prompt("Clave administración");
-  if(k!==ADMIN_KEY) return;
-
-  const panel=document.createElement("div");
-  panel.className="center";
-  panel.innerHTML=`
-  <div class="box">
-    <h3>Administración</h3>
-    <select id="target"></select>
-    <input id="coins" placeholder="Redpoints">
-    <input id="price" placeholder="Precio">
-    <button onclick="applyAdmin()">Guardar</button>
-    <button class="secondary" onclick="toggleCoins()">Mostrar / ocultar monedas</button>
-    <input id="newKey" placeholder="Nueva clave de acceso">
-    <button onclick="changeKey()">Cambiar clave</button>
-    <button class="secondary" onclick="this.closest('.center').remove()">Cerrar</button>
-  </div>`;
-  document.body.appendChild(panel);
-
-  const sel=panel.querySelector("#target");
-  const snap=await db.collection("fichas").get();
-  snap.forEach(d=>sel.innerHTML+=`<option value="${d.id}">${d.data().user}</option>`);
-}
-
-async function applyAdmin(){
-  const id=document.getElementById("target").value;
-  const c=document.getElementById("coins").value;
-  const p=document.getElementById("price").value;
-  const ref=db.collection("fichas").doc(id);
-  const doc=await ref.get();
-  if(!doc.exists) return;
-  const data=doc.data();
-  if(c){
-    data.coins=parseInt(c);
-    data.history.push(data.coins);
-  }
-  if(p) data.price=parseInt(p);
-  await ref.set(data);
-}
-
-async function toggleCoins(){
-  showCoins=!showCoins;
-  await db.collection("config").doc("state").set({showCoins});
-}
-
-async function changeKey(){
-  const nk=document.getElementById("newKey").value;
-  if(nk){
-    await db.collection("config").doc("keys").set({access:nk});
-    alert("Clave cambiada");
+function deleteCard(id){
+  if(confirm("¿Borrar ficha?")){
+    db.collection("cards").doc(id).delete();
   }
 }
 
-/* GRAFICA */
-function drawChart(arr){
-  const c=document.getElementById("chart");
-  const ctx=c.getContext("2d");
-  ctx.clearRect(0,0,c.width,c.height);
-  arr.sort((a,b)=>b.coins-a.coins);
-  arr.forEach(u=>{
-    ctx.beginPath();
-    u.history.forEach((v,i)=>ctx.lineTo(i*30,240-v*8));
-    ctx.strokeStyle="#b00020";
-    ctx.stroke();
+let chart;
+function renderChart(data){
+  const ctx=document.getElementById("chart").getContext("2d");
+  if(chart) chart.destroy();
+  chart=new Chart(ctx,{
+    type:"line",
+    data:{
+      labels:data.map(d=>d.user),
+      datasets:[{data:data.map(d=>d.coins)}]
+    }
   });
 }
+
+function renderCards(){
+  db.collection("cards").onSnapshot(snap=>{
+    cards.innerHTML="";
+    const data=[];
+    snap.forEach(doc=>{
+      const d=doc.data();
+      data.push(d);
+      const c=document.createElement("div");
+      c.className="card";
+      c.innerHTML=`
+        <div class="x" onclick="deleteCard('${doc.id}')">X</div>
+        <b>${d.user}</b><br>
+        ${d.fetish}<br>
+        Monedas: ${coinsUnlocked?d.coins:"??"}
+      `;
+      cards.appendChild(c);
+      if(d.coins>=20 && gameOn) document.getElementById("winner").classList.remove("hidden");
+    });
+    renderChart(data.sort((a,b)=>b.coins-a.coins));
+  });
+}
+
+renderCards();
 </script>
 
 </body>
